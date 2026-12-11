@@ -124,6 +124,7 @@ function mapBot(
     replyMode?: string;
     disabledBuiltinTools?: string[];
     webhookSecretId?: string | null;
+    eventPrefix?: string | null;
     spawnKey?: string | null;
     conversationMode?: string;
   },
@@ -176,6 +177,7 @@ function mapBot(
     // Stored lists may name a tool that no longer exists; settings resend what they read.
     disabledBuiltinTools: [...disabledBuiltinToolSet(bot.disabledBuiltinTools)],
     webhookConfigured: Boolean(bot.webhookSecretId),
+    eventPrefix: bot.eventPrefix ?? null,
     spawnKey: bot.spawnKey ?? null,
     conversationMode: conversationModeOf(bot),
     incomingCall,
@@ -425,7 +427,9 @@ export function createRepos(
 
   return {
     async listBotSections(actor: Actor): Promise<BotSection[]> {
-      return listBotSectionsForSpaces([actor.spaceId]);
+      return (await listBotSectionsForSpaces([actor.spaceId])).map(
+        ({ spaceId: _spaceId, ...section }) => section,
+      );
     },
 
     listBotSectionsForSpaces,
